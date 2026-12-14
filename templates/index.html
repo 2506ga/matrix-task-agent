@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agente de tareas</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+
+  <body>
+    <pre id="titulo-matrix" aria-label="Agente de tareas"></pre>
+    <p>Escribí un objetivo y recibiras un plan de acción.</p>
+    <div id="respuesta"></div>
+    <form id="formulario">
+      <textarea
+        id="mensaje"
+        placeholder="Ejemplo: organizar mi estudio de hoy"
+        required
+      ></textarea>
+      <button type="submit">Crear plan</button>
+    </form>
+
+    <script>
+      const formulario = document.querySelector("#formulario");
+      const mensaje = document.querySelector("#mensaje");
+      const respuesta = document.querySelector("#respuesta");
+      const titulo = document.querySelector("#titulo-matrix");
+      const patrones = {
+        A: ["  @  ", " @ @ ", "@@@@@", "@   @", "@   @"],
+        G: [" @@@@", "@    ", "@ @@@", "@   @", " @@@ "],
+        E: ["@@@@@", "@    ", "@@@@ ", "@    ", "@@@@@"],
+        N: ["@   @", "@@  @", "@ @ @", "@  @@", "@   @"],
+        T: ["@@@@@", "  @  ", "  @  ", "  @  ", "  @  "],
+        D: ["@@@@ ", "@   @", "@   @", "@   @", "@@@@ "],
+        R: ["@@@@ ", "@   @", "@@@@ ", "@ @  ", "@  @@"],
+        S: [" @@@@", "@    ", " @@@ ", "    @", "@@@@ "],
+        " ": ["     ", "     ", "     ", "     ", "     "],
+      };
+      const simbolos = "@#*+%";
+      const crearTitulo = (texto) =>
+        texto
+          .split("\n")
+          .map((palabra) =>
+            Array.from({ length: 5 }, (_, fila) =>
+              [...palabra]
+                .map((letra) => patrones[letra][fila])
+                .join(" ")
+                .replace(/@/g, () => simbolos[Math.floor(Math.random() * simbolos.length)]),
+            ).join("\n"),
+          )
+          .join("\n\n");
+
+      titulo.textContent = crearTitulo("AGENTE\nDE TAREAS");
+      window.setInterval(() => {
+        titulo.textContent = crearTitulo("AGENTE\nDE TAREAS");
+      }, 240);
+
+      const agregarMensaje = (texto, tipo) => {
+        const elemento = document.createElement("div");
+        elemento.className = `mensaje mensaje-${tipo}`;
+        elemento.textContent = tipo === "agente" ? `> ${texto}` : `${texto} <`;
+        respuesta.appendChild(elemento);
+        respuesta.scrollTop = respuesta.scrollHeight;
+      };
+      mensaje.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter" && !evento.shiftKey) {
+          evento.preventDefault();
+          formulario.requestSubmit();
+        }
+      });
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const datos = { mensaje: mensaje.value };
+        agregarMensaje(datos.mensaje, "usuario");
+        mensaje.value = "";
+        const peticion = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos),
+        });
+        const resultado = await peticion.json();
+        agregarMensaje(resultado.respuesta, "agente");
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,123 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  padding: 2rem;
+  overflow: hidden;
+  background: #06110c;
+  color: #d6ffe1;
+  font-family: Consolas, "Courier New", monospace;
+  display: flex;
+  flex-direction: column;
+}
+h1 {
+  margin: 0;
+  color: #45ff9a;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px #45ff9a;
+}
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-width: 850px;
+  margin-top: 1rem;
+  padding: 12px;
+  background: #000000;
+  border: 2px solid #00e60c;
+  border-radius: 15px;
+  box-shadow: 5px 5px 0 #021b06;
+  flex-shrink: 0;
+}
+textarea {
+  background: #000000;
+  color: #f5f5f5;
+  border: 2px inset #808080;
+  border-radius: 10px;
+  padding: 10px;
+  font-family: Consolas, "Courier New", monospace;
+}
+button {
+  background: #000000;
+  color: #00ff2a;
+  border: 2px inset #808080;
+  border-radius: 10px;
+  padding: 10px;
+  font-family: Consolas, "Courier New", monos;
+}
+
+#respuesta {
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  max-width: 850px;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #000000;
+  color: #00ff2a;
+  border: 2px inset #3c3c3c;
+  border-radius: 10px;
+  text-shadow: 0 0 6px #00ff41;
+  white-space: pre-wrap;
+  width: 100%;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.mensaje {
+  width: fit-content;
+  max-width: 80%;
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #00ff41;
+  white-space: pre-wrap;
+}
+
+.mensaje-agente {
+  margin-right: auto;
+  color: #00ff41;
+}
+
+.mensaje-usuario {
+  margin-left: auto;
+  color: #b8ffcb;
+  text-align: left;
+}
+
+#respuesta {
+  scrollbar-width: thin;
+  scrollbar-color: #00ff41 #001a0b;
+}
+
+#respuesta::-webkit-scrollbar {
+  width: 10px;
+}
+
+#respuesta::-webkit-scrollbar-track {
+  background: #001a0b;
+  border-left: 1px solid #00ff41;
+}
+
+#respuesta::-webkit-scrollbar-thumb {
+  background: #00ff41;
+  border: 2px solid #001a0b;
+}
+
+#titulo-matrix {
+  display: block;
+  width: 100%;
+  max-width: 850px;
+  height: auto;
+  margin: 0 0 1rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: #00fff0;
+  font: bold clamp(0.38rem, 1.7vw, 0.85rem) / 1 Consolas, monospace;
+  letter-spacing: 0;
+  text-shadow: 0 0 6px #00fff0;
+}
