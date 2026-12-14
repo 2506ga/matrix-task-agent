@@ -121,3 +121,13 @@ button {
   letter-spacing: 0;
   text-shadow: 0 0 6px #00fff0;
 }
+
+button:disabled { opacity: .6; cursor: wait; }
+body { height: 100dvh; }
+@media (max-width: 600px) {
+  body { padding: .8rem; }
+  form { grid-template-columns: 1fr; gap: .5rem; }
+  textarea { min-height: 65px; font-size: 16px; }
+  .mensaje { max-width: 95%; }
+  #respuesta { margin: .5rem 0; padding: .5rem; }
+}

@@ -1,23 +1,15 @@
 # Matrix Task Agent
 
-Agente de tareas con estética Matrix. Recibe un objetivo, lo envía a la API gratuita de NVIDIA y devuelve un plan de acción en español.
+Asistente de planificación de tareas con estética Matrix, desarrollado con FastAPI y la API compatible con OpenAI de NVIDIA. Genera planes de acción en español y conserva hasta diez mensajes de contexto durante la sesión del navegador.
 
-## Características
+## Architecture
 
-- Chat web con respuestas del agente a la izquierda y mensajes del usuario a la derecha.
-- Título ASCII animado construido con símbolos.
-- Historial con scroll integrado y envío rápido con `Enter`.
-- API NVIDIA compatible con OpenAI.
+Browser (HTML/CSS/JS) → FastAPI /chat → NVIDIA API
 
-## Requisitos
-
-- Python 3.11 o superior.
-- Una API key de [NVIDIA Build](https://build.nvidia.com/).
-
-## Instalación
+## Quick start (PowerShell)
 
 ```powershell
-git clone https://github.com/TU_USUARIO/matrix-task-agent.git
+git clone https://github.com/2506ga/matrix-task-agent.git
 cd matrix-task-agent
 python -m venv env
 .\env\Scripts\Activate.ps1
@@ -25,26 +17,33 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Editá `.env` y agregá tu clave sin el prefijo `Bearer`:
-
-```env
-NVIDIA_API_KEY=nvapi-tu_clave_real
-```
-
-## Ejecutar
+Configure NVIDIA_API_KEY in .env using a key from https://build.nvidia.com/. NVIDIA_MODEL is configurable; verify model availability and quota with your account.
 
 ```powershell
 uvicorn main:app --reload
 ```
 
-Abrí [http://127.0.0.1:8000](http://127.0.0.1:8000) en el navegador.
+Open http://127.0.0.1:8000. Health check: /health.
 
-## Seguridad
+## Security and limitations
 
-El archivo `.env` está ignorado por Git y no se publica. Nunca subas una API key real al repositorio.
+- Never commit real credentials.
+- Input size and conversational context are bounded.
+- Provider errors and timeouts are handled without returning credentials.
+- Conversation context is kept in browser memory, not persisted.
+- Local prototype: add authentication and server-side rate limiting before exposing it publicly.
+- The assistant proposes plans; it does not execute external actions.
+- Provider availability, pricing and model support may change.
 
-## Tecnologías
+## Tests
 
-- FastAPI
-- OpenAI Python SDK conectado a NVIDIA Build
-- HTML, CSS y JavaScript sin frameworks
+```powershell
+python -m pip install pytest httpx
+python -m pytest
+```
+
+Tests use no real NVIDIA credentials or paid calls.
+
+## Stack
+
+Python 3.11+, FastAPI, Pydantic, OpenAI SDK, NVIDIA API, HTML, CSS and JavaScript.
