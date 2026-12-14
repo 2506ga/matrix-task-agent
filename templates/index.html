@@ -3,62 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Agente de tareas</title>
+    <title>Matrix // Task Agent</title>
     <link rel="stylesheet" href="/static/style.css" />
   </head>
 
   <body>
-    <pre id="titulo-matrix" aria-label="Agente de tareas"></pre>
-    <p>Escribí un objetivo y recibirás un plan de acción.</p>
-    <div id="respuesta"></div>
-    <form id="formulario">
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <main class="terminal">
+      <header>
+        <div class="brand"><span class="mark" aria-hidden="true">[ M ]</span><div><h1>MATRIX<span>//</span> TASK AGENT</h1><small>NEURAL PLANNING TERMINAL</small></div></div>
+        <span class="status"><i></i> LOCAL SESSION</span>
+      </header>
+      <div class="channel"><span>01 / COMMUNICATION CHANNEL</span><span>MEMORY: 10</span></div>
+      <div id="respuesta" role="log" aria-live="polite" aria-label="Conversación">
+        <div class="welcome"><span class="prompt">root@matrix:~$</span><h2>Wake up, operator<span class="cursor">_</span></h2><p>Ingresá un objetivo para generar tu plan de acción.</p><small>AWAITING INPUT // ENTER COMMAND</small></div>
+      </div>
+      <form id="formulario">
+      <label for="mensaje" class="sr-only">Objetivo</label>
       <textarea
         id="mensaje"
         placeholder="Ejemplo: organizar mi estudio de hoy"
         required maxlength="4000"
       ></textarea>
       <button type="submit">Crear plan</button>
-    </form>
+      </form>
+      <footer><span>ENTER / enviar · SHIFT + ENTER / nueva línea</span><span> MATRIX INTERFACE // 02</span></footer>
+    </main>
 
     <script>
       const formulario = document.querySelector("#formulario");
       const mensaje = document.querySelector("#mensaje");
       const respuesta = document.querySelector("#respuesta");
-      const titulo = document.querySelector("#titulo-matrix");
-      const patrones = {
-        A: ["  @  ", " @ @ ", "@@@@@", "@   @", "@   @"],
-        G: [" @@@@", "@    ", "@ @@@", "@   @", " @@@ "],
-        E: ["@@@@@", "@    ", "@@@@ ", "@    ", "@@@@@"],
-        N: ["@   @", "@@  @", "@ @ @", "@  @@", "@   @"],
-        T: ["@@@@@", "  @  ", "  @  ", "  @  ", "  @  "],
-        D: ["@@@@ ", "@   @", "@   @", "@   @", "@@@@ "],
-        R: ["@@@@ ", "@   @", "@@@@ ", "@ @  ", "@  @@"],
-        S: [" @@@@", "@    ", " @@@ ", "    @", "@@@@ "],
-        " ": ["     ", "     ", "     ", "     ", "     "],
-      };
-      const simbolos = "@#*+%";
-      const crearTitulo = (texto) =>
-        texto
-          .split("\n")
-          .map((palabra) =>
-            Array.from({ length: 5 }, (_, fila) =>
-              [...palabra]
-                .map((letra) => patrones[letra][fila])
-                .join(" ")
-                .replace(/@/g, () => simbolos[Math.floor(Math.random() * simbolos.length)]),
-            ).join("\n"),
-          )
-          .join("\n\n");
-
-      titulo.textContent = crearTitulo("AGENTE\nDE TAREAS");
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) window.setInterval(() => {
-        titulo.textContent = crearTitulo("AGENTE\nDE TAREAS");
-      }, 240);
-
+      const canvas = document.querySelector("#rain");
+      const ctx = canvas.getContext("2d");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const glyphs = "01アイウエオカキクケコサシスセソタチツテト";
+      let drops = [], width, height;
+      function resize() {
+        width = innerWidth; height = innerHeight;
+        canvas.width = width; canvas.height = height;
+        drops = Array.from({length: Math.ceil(width / 18)}, () => -Math.random() * height / 18);
+      }
+      function draw() {
+        if (!ctx || motion.matches || document.hidden) return;
+        ctx.fillStyle = "rgba(0, 5, 2, .16)";
+        ctx.fillRect(0, 0, width, height);
+        ctx.font = "16px monospace";
+        drops.forEach((y, i) => {
+          ctx.fillStyle = Math.random() > .96 ? "#baffcd" : "#00ac40";
+          ctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * 18, y * 18);
+          drops[i] = y * 18 > height && Math.random() > .97 ? 0 : y + 1;
+        });
+      }
+      resize();
+      addEventListener("resize", resize);
+      if (ctx) setInterval(draw, 65);
       const agregarMensaje = (texto, tipo) => {
+        respuesta.querySelector(".welcome")?.remove();
         const elemento = document.createElement("div");
         elemento.className = `mensaje mensaje-${tipo}`;
-        elemento.textContent = tipo === "agente" ? `> ${texto}` : `${texto} <`;
+        const label = document.createElement("span");
+        label.className = "message-label";
+        label.textContent = tipo === "agente" ? "MATRIX // RESPONSE" : "OPERATOR // INPUT";
+        const content = document.createElement("div");
+        content.textContent = texto;
+        elemento.append(label, content);
         respuesta.appendChild(elemento);
         respuesta.scrollTop = respuesta.scrollHeight;
       };
